@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0A0B0E">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Minuteur d'entraînement : Tabata, Rounds, Chronomètre, Séquences.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pulse">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+  <title>Pulse Timer</title>
+  <meta name="robots" content="noindex">
+</head>
+<body data-mode="tabata" data-state="idle" data-phase="idle">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 6.2v11.6a.9.9 0 0 0 1.4.75l8.3-5.8a.9.9 0 0 0 0-1.5L6.4 5.45A.9.9 0 0 0 5 6.2Z" fill="currentColor"/><rect x="16.5" y="5" width="2.6" height="14" rx="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4m0 0h10l-2 4 2 4H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.5-2-3.4-2.3.9a7.5 7.5 0 0 0-2.6-1.5L14 2.6h-4l-.4 2.4A7.5 7.5 0 0 0 7 6.5l-2.3-.9-2 3.4 2 1.5a7.6 7.6 0 0 0 0 3l-2 1.5 2 3.4 2.3-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.4h4l.4-2.4a7.5 7.5 0 0 0 2.6-1.5l2.3.9 2-3.4-2-1.5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v16l-6.5-4.2-6.5 4.2v-16a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tabata" viewBox="0 0 24 24"><path d="M3 17h3V9h3v8h3V5h3v12h3v-6h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-rounds" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 13V8.5M9.5 2.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chrono" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-seq" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" fill="currentColor"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7m-8.5 0 1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn" id="btnSettings" aria-label="Réglages"><svg><use href="#i-gear"/></svg></button>
+    <div class="topbar-title">
+      <span class="eyebrow" id="modeTitle">Tabata</span>
+      <span class="total" id="totalTime">04:00</span>
+    </div>
+    <button class="icon-btn" id="btnPresets" aria-label="Programmes"><svg><use href="#i-bookmark"/></svg></button>
+  </header>
+
+  <!-- ===== Interval timer (Tabata / Rounds / Séquence) ===== -->
+  <main class="view" id="viewTimer">
+    <section class="stage">
+      <div class="ring-wrap" id="ringWrap">
+        <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-track" cx="100" cy="100" r="90"/>
+          <circle class="ring-progress" id="ringProgress" cx="100" cy="100" r="90"/>
+        </svg>
+        <div class="ring-center">
+          <div class="phase-label" id="phaseLabel">Prêt</div>
+          <div class="big-time" id="bigTime">00:20</div>
+          <div class="sub-info" id="subInfo">8 rounds</div>
+        </div>
+      </div>
+      <div class="segbar" id="segBar" aria-hidden="true"></div>
+    </section>
+
+    <section class="panel">
+      <div class="config" id="config"></div>
+      <div class="live" id="live">
+        <div class="stat"><span class="stat-v" id="statRounds">8</span><span class="stat-l">Rounds restants</span></div>
+        <div class="stat next"><span class="stat-l">Ensuite</span><span class="stat-next" id="statNext">Repos · 00:10</span></div>
+        <div class="stat" id="statCyclesWrap"><span class="stat-v" id="statCycles">1</span><span class="stat-l">Cycles restants</span></div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button class="ctl" id="btnReset" aria-label="Réinitialiser"><svg><use href="#i-reset"/></svg></button>
+      <button class="ctl ctl-main" id="btnPlay" aria-label="Démarrer"><svg><use href="#i-play" id="playIcon"/></svg></button>
+      <button class="ctl" id="btnSkip" aria-label="Phase suivante"><svg><use href="#i-skip"/></svg></button>
+    </section>
+  </main>
+
+  <!-- ===== Chronomètre ===== -->
+  <main class="view" id="viewChrono" hidden>
+    <section class="stage">
+      <div class="ring-wrap">
+        <svg class="ring chrono-ring" viewBox="0 0 200 200" aria-hidden="true">
+          <circle class="ring-track" cx="100" cy="100" r="90"/>
+          <circle class="ring-progress" id="chronoProgress" cx="100" cy="100" r="90"/>
+        </svg>
+        <div class="ring-center">
+          <div class="phase-label" id="chronoLabel">Chronomètre</div>
+          <div class="big-time chrono-time" id="chronoTime">00:00<small>.00</small></div>
+          <div class="sub-info" id="chronoLap">Tour 1 · 00:00.00</div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <ol class="laps" id="laps"></ol>
+    </section>
+    <section class="controls">
+      <button class="ctl" id="btnChronoReset" aria-label="Réinitialiser"><svg><use href="#i-reset"/></svg></button>
+      <button class="ctl ctl-main" id="btnChronoPlay" aria-label="Démarrer"><svg><use href="#i-play" id="chronoPlayIcon"/></svg></button>
+      <button class="ctl" id="btnLap" aria-label="Tour"><svg><use href="#i-flag"/></svg></button>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button data-tab="tabata"><svg><use href="#i-tabata"/></svg><span>Tabata</span></button>
+    <button data-tab="rounds"><svg><use href="#i-rounds"/></svg><span>Rounds</span></button>
+    <button data-tab="chrono"><svg><use href="#i-chrono"/></svg><span>Chrono</span></button>
+    <button data-tab="sequence"><svg><use href="#i-seq"/></svg><span>Séquence</span><i class="pro-dot" aria-label="Pro"></i></button>
+  </nav>
+</div>
+
+<!-- ===== Editeur de valeur ===== -->
+<dialog class="sheet" id="sheetEditor">
+  <form method="dialog" class="sheet-inner">
+    <header class="sheet-head"><h2 id="editorTitle">Travail</h2><button class="icon-btn sm" value="cancel" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+    <div id="editorBody"></div>
+    <button class="btn btn-primary btn-block" value="ok" id="editorOk">Valider</button>
+  </form>
+</dialog>
+
+<!-- ===== Réglages ===== -->
+<dialog class="sheet" id="sheetSettings">
+  <form method="dialog" class="sheet-inner">
+    <header class="sheet-head"><h2>Réglages</h2><button class="icon-btn sm" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+    <div class="sheet-scroll" id="settingsBody"></div>
+  </form>
+</dialog>
+
+<!-- ===== Programmes ===== -->
+<dialog class="sheet" id="sheetPresets">
+  <form method="dialog" class="sheet-inner">
+    <header class="sheet-head"><h2>Programmes</h2><button class="icon-btn sm" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+    <div class="sheet-scroll" id="presetsBody"></div>
+  </form>
+</dialog>
+
+<!-- ===== Pro / Paiement ===== -->
+<dialog class="sheet" id="sheetPro">
+  <form method="dialog" class="sheet-inner">
+    <header class="sheet-head"><h2>Pulse <span class="pro-badge">PRO</span></h2><button class="icon-btn sm" aria-label="Fermer"><svg><use href="#i-x"/></svg></button></header>
+    <div class="sheet-scroll" id="proBody"></div>
+  </form>
+</dialog>
+
+<div class="flash" id="flash"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.PULSE_PERSONAL = true</script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
